@@ -1,234 +1,148 @@
 <div align="center">
 
-# 🚀 GitLearningWithSJ
+<a href="#run-it-locally">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/map-night.png">
+    <img src="docs/images/map-day.png" alt="The GitLearningWithSJ home page: a metro map with five coloured lines and 21 lesson stations" width="100%">
+  </picture>
+</a>
 
-[![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)](https://git-scm.com/)
-[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/)
-[![Maintained by SJ](https://img.shields.io/badge/Maintained%20by-SJ-blueviolet?style=for-the-badge)](https://github.com/)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=for-the-badge)](https://github.com/)
+<br><br>
 
-> **"Git is not memorization. It is understanding the graph."**
+# GitLearningWithSJ
 
-*A comprehensive, hands-on laboratory dedicated to mastering version control, branching strategies, and the underlying architecture of Git. This repository serves as a visual and technical roadmap for professional-grade Git proficiency.*
+**Git is not memorization. It is understanding the graph.**
 
-</div>
+An animated way to learn Git, GitHub and other version control systems.<br>
+Branches are metro lines, commits are stations, and `HEAD` is the train.
 
----
+![Next.js](https://img.shields.io/badge/Next.js_16-14212b?style=flat-square&logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React_19-14212b?style=flat-square&logo=react&logoColor=5cabff)
+![TypeScript](https://img.shields.io/badge/TypeScript-14212b?style=flat-square&logo=typescript&logoColor=5cabff)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-14212b?style=flat-square&logo=tailwindcss&logoColor=45cfe0)
+![GSAP](https://img.shields.io/badge/GSAP-14212b?style=flat-square&logo=greensock&logoColor=3fcf9b)
 
-## 🎬 Git in Action
-
-<div align="center">
-
-<img src="https://media.giphy.com/media/du3J3cXyzhj75IOgvA/giphy.gif" width="480" alt="Git Workflow Animation"/>
-
-*The fundamental Git workflow — Working Directory → Staging Area → Repository*
-
-</div>
-
----
-
-## 🛠️ Commands Mastered
-
-I have moved beyond basic commits to understanding history manipulation and repository maintenance:
-
-| Category | Commands |
-| :--- | :--- |
-| **Setup & Config** | `git init`, `git config` |
-| **Snapshots** | `git add`, `git commit`, `.gitignore` |
-| **Navigation** | `git log`, `git switch`, `git branch` |
-| **History Control** | `git restore`, `git commit --amend` |
-| **Integration** | `git merge --no-ff`, `git rebase` |
-
----
-
-## 📊 Visualization: The Power of the Graph
-
-<div align="center">
-
-<img src="https://git-scm.com/book/en/v2/images/basic-branching-6.png" width="600" alt="Git DAG — Directed Acyclic Graph"/>
-
-*A Directed Acyclic Graph (DAG) — the true data structure behind every Git repository*
+[Run it](#run-it-locally) · [The five lines](#the-five-lines) · [How it works](#how-it-works) · [Contribute](#contribute)
 
 </div>
 
-To view the complete evolutionary history of this project, run:
+<br>
+
+## Watch a rebase happen
+
+![A rebase, animated: two feature commits are replayed after main with new hashes, the originals fade, and main fast-forwards into a straight line](docs/images/rebase.gif)
+
+Nothing in that graph is drawn by hand. The commands run through a small Git engine in your browser, and the graph is whatever the repository becomes. No login, no sign-up, and nothing touches your computer.
+
+## Run it locally
+
+You need [Node.js](https://nodejs.org) 20.9 or newer.
 
 ```bash
-git log --oneline --graph --all --decorate
+git clone https://github.com/sahastraWin/GitLearningWithSJ.git
+cd GitLearningWithSJ
+npm install
+npm run build
+npm start
 ```
 
-**Sample output:**
-```
-* a3f9c12 (HEAD -> main) Final release polish
-*   d7b2e88 Merge branch 'feature/contact'
-|\
-| * 9c1f034 (feature/contact) Add contact form
-* |   5e4a110 Merge branch 'feature/hero'
-|\ \
-| * | 3b8d221 (feature/hero) Design hero section
-|/ /
-* | 1a6c903 (bugfix/typo) Fix typo in README
-|/
-* 0f2d745 (release/v1.0) Initial stable build
-```
+Open **http://localhost:3000** and take the first train.
 
----
+> [!TIP]
+> Editing the code? Use `npm run dev` instead. It updates the page as you save, but compiles each page on its first visit.
 
-## 🌿 Branching Strategy
+## The five lines
 
-<div align="center">
+| Line | Stations |
+| :-- | :-- |
+| 🔴 **Foundations** | Why VCS · Three areas · Inside a commit · .gitignore |
+| 🔵 **Branching** | Branches and HEAD · Merging · Conflicts · Rebase · Interactive rebase |
+| 🟢 **Remotes** | Clone, fetch, pull, push · Push rejected · Pull requests |
+| 🟠 **Rescue** | Restore and amend · Reset · Revert · Reflog · Stash, cherry-pick, tag · Bisect |
+| 🟣 **Teams** | Branching strategies · Hooks and CI/CD · Leaked secrets |
 
-<img src="https://git-scm.com/book/en/v2/images/lr-branches-2.png" width="600" alt="Git Branching Strategy"/>
+Every lesson moves one step at a time, and ends with the points worth remembering, a common mistake, a question to check yourself and an interview answer.
 
-*Long-running and topic branches — the backbone of professional Git workflows*
+## Look around
 
-</div>
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/playground.png" alt="The playground: a terminal beside a live commit graph, showing a merge conflict">
+      <br><strong>Playground</strong><br>
+      A terminal wired to a live graph. Undo anything, edit files, and solve seven rescue challenges.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/lesson.png" alt="The merge conflicts lesson in the Blueprint theme">
+      <br><strong>Lessons</strong><br>
+      Use Next, the arrow keys or autoplay. Continue any repository lesson in the playground.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/compare.png" alt="The compare page: Git keeps committing with no network">
+      <br><strong>Compare</strong><br>
+      Git, Mercurial, Jujutsu, Subversion and Perforce. Cut the network and see who can still work.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/map-blueprint.png" alt="The home page in the Blueprint theme">
+      <br><strong>Three themes</strong><br>
+      Day, Night and Blueprint. Your theme and progress stay in your browser.
+    </td>
+  </tr>
+</table>
 
-This project follows a professional naming convention (Feature/Bugfix/Release) to simulate a real-world development environment:
+There is also a searchable **cheat sheet** that warns you about every command that can lose work.
 
-- ✨ `feature/navbar` — Navigation component implementation.
-- ✨ `feature/hero` — Hero section design and logic.
-- ✨ `feature/contact` — Contact form integration.
-- 🐛 `bugfix/typo` — Correction of documentation and string literals.
-- 🔥 `hotfix/crash` — Critical patch for runtime stability.
-- 📦 `release/v1.0` — Production-ready stable build.
+## How it works
 
----
-
-## 🔁 Merge vs. Rebase
-
-<div align="center">
-
-<img src="https://git-scm.com/book/en/v2/images/basic-rebase-3.png" width="580" alt="Git Rebase Diagram"/>
-
-*Rebase replays your commits on top of the target branch for a clean, linear history*
-
-</div>
-
-| Strategy | Command | Result |
-| :--- | :--- | :--- |
-| **Merge (no-ff)** | `git merge --no-ff feature/x` | Preserves branch history with a merge commit |
-| **Rebase** | `git rebase main` | Replays commits on top for a clean linear history |
-| **Fast-forward** | `git merge feature/x` | Moves pointer forward if no divergence |
-
-> 💡 **Rule of thumb:** Use `rebase` for local cleanup before pushing; use `merge --no-ff` on shared branches to preserve context.
-
----
-
-## 📁 The Three States of Git
-
-<div align="center">
-
-<img src="https://git-scm.com/book/en/v2/images/areas.png" width="550" alt="Git Three States — Working Directory, Staging Area, Repository"/>
-
-*Every file in Git lives in one of three states — understanding this is the foundation of everything*
-
-</div>
-
-```
-Working Directory  ──── git add ────▶  Staging Area  ──── git commit ────▶  .git Repository
-      │                                                                              │
-      │◀──────────────────────── git checkout / git restore ──────────────────────────│
+```mermaid
+flowchart LR
+    A["Command<br/><code>git rebase main</code>"] --> B["Engine<br/>objects, refs, index"]
+    B --> C["Layout<br/>commits to stations"]
+    C --> D["Animated graph"]
+    B --> E["Terminal output"]
 ```
 
----
-
-## 🏷️ Commit History & Parent Pointers
-
-<div align="center">
-
-<img src="https://git-scm.com/book/en/v2/images/commits-and-parents.png" width="560" alt="Git Commit History and Parent Pointers"/>
-
-*Each commit is a snapshot that points back to its parent — this chain IS your history*
-
-</div>
-
-Use **Conventional Commits** for clean, readable logs:
+The engine builds real blob, tree and commit objects and hashes them with SHA-1, so its commit IDs match real Git byte for byte. It handles three-way merges, conflicts, rebase, cherry-pick, revert, reset, stash, reflog and a simulated remote.
 
 ```
-feat:     ✨ New feature
-fix:      🐛 Bug fix
-docs:     📝 Documentation update
-style:    💅 Formatting (no logic change)
-refactor: ♻️  Code restructure
-test:     🧪 Adding/fixing tests
-chore:    🔧 Tooling, config, maintenance
+src/
+├─ lib/git/       the engine, merge algorithm and graph layout
+├─ content/       lessons, challenges, cheat sheet and comparisons
+├─ components/    graph, repository stage, lesson player, playground
+└─ app/           pages and theme tokens
+docs/             screenshots and the original notes
 ```
 
----
-
-## 🗂️ .gitignore — Repository Hygiene
-
-```gitignore
-# Dependencies
-node_modules/
-vendor/
-
-# Build outputs
-/dist
-/build
-*.o
-*.class
-
-# Environment & secrets
-.env
-.env.local
-*.pem
-
-# OS artifacts
-.DS_Store
-Thumbs.db
-
-# IDE configs
-.vscode/
-.idea/
-*.suo
-```
-
----
-
-## 💡 Key Learning Objectives
-
-- [x] **Three States:** Working Directory, Staging Area, and `.git` Directory.
-- [x] **Fast-forward vs Recursive merges:** Knowing when each strategy applies.
-- [x] **Rebase for clean history:** Linear, readable commit logs for production repos.
-- [x] **`.gitignore` mastery:** Maintaining repository hygiene from day one.
-- [x] **Branch naming conventions:** Professional Feature/Bugfix/Release/Hotfix strategy.
-- [x] **History manipulation:** `git commit --amend`, `git restore`, selective staging.
-
----
-
-## 📚 Quick Reference Cheatsheet
+### Checked against the real thing
 
 ```bash
-# Start a repo
-git init && git remote add origin <url>
-
-# Stage and commit
-git add .
-git commit -m "feat: add navbar component"
-
-# Branch workflow
-git switch -c feature/my-feature
-git switch main
-git merge --no-ff feature/my-feature
-
-# Clean up history before PR
-git rebase main
-git commit --amend --no-edit
-
-# Inspect the graph
-git log --oneline --graph --all --decorate
+npm test
 ```
 
----
+The tests run 46 command sequences through both the engine and your installed `git`, then compare history, trees, refs, status and files. Every lesson is replayed and every challenge is solved, too.
+
+> [!NOTE]
+> The simulator covers everyday Git, not all of it. Interactive rebase and bisect are visual lessons rather than terminal commands.
+
+## Contribute
+
+Found a typo, or want to add a station? Lessons are plain data in [`src/content/lessons.ts`](src/content/lessons.ts): a title, some text, and the commands to run. The graph draws itself.
+
+```bash
+git switch -c feature/my-station
+npm test
+git commit -am "feat: add my station"
+```
+
+Then push the branch and open a pull request. The green line has a lesson on that.
+
+<br>
 
 <div align="center">
 
-<img src="https://media.giphy.com/media/13HgwGsXF0aiGY/giphy.gif" width="400" alt="Keep Going!"/>
-
-*"Every expert was once a beginner. Keep committing."*
-
-**Maintained with 💙 by Sahastrajeet (SJ)**
+Made by **Sahastrajeet Hardaha** from [these notes](docs/gitNotesBySJ.docx).<br>
+If it helped Git click for you, leave a ⭐
 
 </div>

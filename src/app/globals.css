@@ -1,0 +1,158 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/overpass";
+@import "@fontsource-variable/overpass-mono";
+
+@custom-variant dark (&:is([data-theme="night"] *, [data-theme="blueprint"] *));
+
+/* Day: a printed transit map. Night: the same map in the tunnel. Blueprint: the engineer's drawing of it. */
+:root {
+  --paper: #f3f6f5;
+  --platform: #ffffff;
+  --inset: #e8edec;
+  --ink: #14212b;
+  --ink-2: #465663;
+  --ink-3: #5f6f7b;
+  --rail: rgb(20 33 43 / 0.13);
+  --rail-strong: rgb(20 33 43 / 0.28);
+  --line-1: #cf2438;
+  --line-2: #0a66c4;
+  --line-3: #00805a;
+  --line-4: #bf5200;
+  --line-5: #7b3fb5;
+  --line-6: #007a8a;
+  --on-line: #ffffff;
+  --train: #ffd21f;
+  --on-train: #14212b;
+  --lift: 0 1px 2px rgb(20 33 43 / 0.06), 0 6px 20px -8px rgb(20 33 43 / 0.14);
+  --grid: transparent;
+  color-scheme: light;
+}
+[data-theme="night"] {
+  --paper: #0d1317;
+  --platform: #151d23;
+  --inset: #0a0f12;
+  --ink: #eaf0f3;
+  --ink-2: #b1bec8;
+  --ink-3: #8a99a5;
+  --rail: rgb(234 240 243 / 0.11);
+  --rail-strong: rgb(234 240 243 / 0.26);
+  --line-1: #ff6b78;
+  --line-2: #5cabff;
+  --line-3: #3fcf9b;
+  --line-4: #ff9d4d;
+  --line-5: #c190f5;
+  --line-6: #45cfe0;
+  --on-line: #0d1317;
+  --lift: 0 0 0 1px rgb(234 240 243 / 0.05);
+  color-scheme: dark;
+}
+[data-theme="blueprint"] {
+  --paper: #0e3a78;
+  --platform: #134587;
+  --inset: #0b3069;
+  --ink: #f2f8ff;
+  --ink-2: #c8defa;
+  --ink-3: #a8c8ee;
+  --rail: rgb(200 222 250 / 0.24);
+  --rail-strong: rgb(200 222 250 / 0.48);
+  --line-1: #ffb0b4;
+  --line-2: #9bd8ff;
+  --line-3: #9df0c9;
+  --line-4: #ffc890;
+  --line-5: #dcc3ff;
+  --line-6: #a8f0f4;
+  --on-line: #0b3069;
+  --lift: none;
+  --grid: rgb(200 222 250 / 0.07);
+  color-scheme: dark;
+}
+
+/* shadcn/ui contract, bound to the map's own tokens */
+:root {
+  --radius: 0.5rem;
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--platform);
+  --card-foreground: var(--ink);
+  --popover: var(--platform);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: var(--inset);
+  --secondary-foreground: var(--ink);
+  --muted: var(--inset);
+  --muted-foreground: var(--ink-3);
+  --accent: var(--inset);
+  --accent-foreground: var(--ink);
+  --destructive: var(--line-1);
+  --border: var(--rail);
+  --input: var(--rail-strong);
+  --ring: var(--line-2);
+}
+
+@theme inline {
+  --font-sans: "Overpass Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Overpass Mono Variable", ui-monospace, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-inset: var(--inset);
+  --color-platform: var(--platform);
+  --color-train: var(--train);
+  --color-on-train: var(--on-train);
+  --color-on-line: var(--on-line);
+  --color-line-1: var(--line-1);
+  --color-line-2: var(--line-2);
+  --color-line-3: var(--line-3);
+  --color-line-4: var(--line-4);
+  --color-line-5: var(--line-5);
+  --color-line-6: var(--line-6);
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --shadow-lift: var(--lift);
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html { -webkit-font-smoothing: antialiased; scroll-padding-top: 5rem; }
+  body {
+    @apply bg-background text-foreground font-sans;
+    line-height: 1.55;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  h1, h2, h3 { text-wrap: balance; line-height: 1.12; }
+  p { text-wrap: pretty; }
+  code, pre, .font-mono { font-family: var(--font-mono); font-variant-ligatures: none; }
+  :where(button, a, input, textarea, [role="button"]):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  ::selection { background: var(--train); color: var(--on-train); }
+}
+
+/* Theme change: the new map is unrolled over the old one. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-new(root) { animation: unroll 480ms cubic-bezier(0.77, 0, 0.175, 1); }
+}
+@keyframes unroll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
