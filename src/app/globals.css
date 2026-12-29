@@ -150,6 +150,12 @@
   ::selection { background: var(--train); color: var(--on-train); }
 }
 
+/* The home map starts as bare rails in the very first paint, so the intro never wipes a finished map. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .map-track { stroke-dashoffset: 1; }
+  .map-stop { opacity: 0; }
+}
+
 /* Theme change: the new map is unrolled over the old one. */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 @media (prefers-reduced-motion: no-preference) {

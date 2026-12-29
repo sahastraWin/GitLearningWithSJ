@@ -12,8 +12,8 @@ import { useProgress } from "@/hooks/use-stored";
 import { cn } from "@/lib/utils";
 
 gsap.registerPlugin(useGSAP, MotionPathPlugin);
-// Keep to wall-clock time, so a busy first load shortens the intro instead of stretching it.
-gsap.ticker.lagSmoothing(0);
+// If a busy page load drops frames, resume from the same place instead of jumping ahead.
+gsap.ticker.lagSmoothing(60, 16);
 
 type Pt = [number, number];
 const HUB: Pt = [520, 300];
@@ -51,6 +51,37 @@ const routeTo = (s: (typeof STATIONS)[number]): Pt[] => {
   return [...pre, [s.x, s.y]];
 };
 
+const length = (pts: Pt[]) => pts.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
+const TRUNK = length(TRACK.foundations);
+const LOOP = length(TRACK.branching);
+const MIDDLE = length([HUB, END]);
+const INTRO = 2.4;
+
+/** When the colour reaches a point `dist` past the hub. The straight middle line runs slower, so all three meet at the end. */
+const arrival = (line: LineId, dist: number) => TRUNK + (line === "remotes" || line === "teams" ? (dist / MIDDLE) * LOOP : dist);
+
+/** Tracks and stations timed by distance, so each station appears exactly as its line gets there. autoRound would snap 0..1 offsets to whole pixels. */
+function drawNetwork(root: HTMLElement) {
+  const q = gsap.utils.selector(root);
+  const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
+  const draw = (id: LineId, from: number, to: number) => tl.fromTo(q(`.track-${id}`), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: to - from, autoRound: false }, from);
+  const pop = (el: Element, [x, y]: Pt, at: number) => tl.fromTo(el, { scale: 0.3, opacity: 0, svgOrigin: `${x} ${y}` }, { scale: 1, opacity: 1, duration: 170, ease: "back.out(1.8)" }, Math.max(0, at - 25));
+  const split = arrival("teams", TRACK.teams[0][0] - HUB[0]);
+  draw("foundations", 0, TRUNK);
+  draw("branching", TRUNK, TRUNK + LOOP);
+  draw("rescue", TRUNK, TRUNK + LOOP);
+  draw("remotes", TRUNK, split);
+  draw("teams", split, TRUNK + LOOP);
+  q(".stop").forEach((el, i) => {
+    const s = STATIONS[i];
+    const at = s.line === "foundations" ? s.x - TRACK.foundations[0][0] : arrival(s.line, length(routeTo(s).slice(1)));
+    pop(el, [s.x, s.y], at);
+  });
+  pop(q(".hub")[0], HUB, TRUNK);
+  pop(q(".terminus")[0], END, TRUNK + LOOP);
+  return gsap.to(tl, { progress: 1, duration: INTRO, delay: 0.1, ease: "sine.inOut" });
+}
+
 export function MetroMap() {
   const { done, ready, reset } = useProgress();
   const scope = useRef<HTMLDivElement>(null);
@@ -59,24 +90,24 @@ export function MetroMap() {
   const finished = LESSONS.every((l) => done.has(l.slug));
   const focus = STATIONS.find((s) => s.slug === hover) ?? next;
 
+  const intro = useRef(true);
+
   useGSAP(() => {
-    gsap.matchMedia().add({ motion: "(prefers-reduced-motion: no-preference)", still: "(prefers-reduced-motion: reduce)" }, (ctx) => {
-      if (ctx.conditions?.still) return;
-      gsap.timeline({ defaults: { ease: "power2.inOut" } })
-        .fromTo(".track-foundations", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7 })
-        .fromTo(".track-branching, .track-remotes, .track-rescue", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1 }, ">-0.1")
-        .fromTo(".track-teams", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6 }, "<0.6")
-        .fromTo(".stop", { scale: 0.4, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, duration: 0.35, stagger: 0.03, ease: "power3.out" }, 0.45);
-    });
+    gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => void drawNetwork(scope.current!));
   }, { scope });
 
   useGSAP(() => {
     if (!ready) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const path = routeTo(next);
-    if (still || path.every((p) => p[0] === path[0][0])) gsap.set(".train", { x: next.x, y: next.y, autoAlpha: 1 });
-    else gsap.fromTo(".train", { autoAlpha: 1 }, { motionPath: { path: d(path) }, duration: Math.min(3, 1 + path.length * 0.5), delay: 0.9, ease: "power2.inOut" });
-  }, { scope, dependencies: [ready, next.slug], revertOnUpdate: false });
+    const [x, y] = path[0];
+    if (still) return void gsap.set(".train", { x: next.x, y: next.y, autoAlpha: 1 });
+    // On load HEAD boards at the first station, then follows the colour to the next stop.
+    const first = intro.current;
+    const tl = gsap.timeline({ onStart: () => void (intro.current = false) });
+    tl.fromTo(".train", { x, y, scale: first ? 0.3 : 1, autoAlpha: first ? 0 : 1, transformOrigin: "50% 50%" }, { scale: 1, autoAlpha: 1, duration: first ? 0.4 : 0.01, ease: "back.out(1.8)" }, first ? 0.2 : 0);
+    if (next.x !== x || next.y !== y) tl.to(".train", { motionPath: { path: d(path) }, duration: Math.min(2.6, 0.9 + path.length * 0.5), ease: "power2.inOut" }, first ? 1.1 : 0);
+  }, { scope, dependencies: [ready, next.slug], revertOnUpdate: true });
 
   return (
     <div ref={scope} className="mx-auto max-w-[1320px] px-5 sm:px-8">
@@ -87,19 +118,22 @@ export function MetroMap() {
         </div>
 
         <svg viewBox="0 0 1290 590" className="mt-4 hidden w-full lg:block" role="group" aria-label="Course map with five lines">
+          <path d={Object.values(TRACK).map(d).join("")} fill="none" stroke="var(--inset)" strokeWidth={13} strokeLinejoin="round" />
           {(Object.keys(TRACK) as LineId[]).map((id) => (
-            <path key={id} className={`track-${id}`} d={d(TRACK[id])} pathLength={1} strokeDasharray="1 1" strokeDashoffset={0} fill="none" stroke={`var(--line-${LINES[id].color})`} strokeWidth={13} strokeLinejoin="round"
+            <path key={id} className={`map-track track-${id}`} d={d(TRACK[id])} pathLength={1} strokeDasharray="1 1" strokeDashoffset={0} fill="none" stroke={`var(--line-${LINES[id].color})`} strokeWidth={13} strokeLinejoin="round"
               opacity={hover && focus.line !== id ? 0.35 : 1} style={{ transition: "opacity 200ms" }} />
           ))}
-          <circle cx={HUB[0]} cy={HUB[1]} r={19} fill="var(--platform)" stroke="var(--ink)" strokeWidth={6} />
-          <circle cx={END[0]} cy={END[1]} r={19} fill="var(--platform)" stroke="var(--ink)" strokeWidth={6} />
-          <text x={END[0]} y={END[1] + 46} textAnchor="middle" className="fill-ink text-[16px] font-extrabold">Ship it</text>
+          <circle className="map-stop hub" cx={HUB[0]} cy={HUB[1]} r={19} fill="var(--platform)" stroke="var(--ink)" strokeWidth={6} />
+          <g className="map-stop terminus">
+            <circle cx={END[0]} cy={END[1]} r={19} fill="var(--platform)" stroke="var(--ink)" strokeWidth={6} />
+            <text x={END[0]} y={END[1] + 46} textAnchor="middle" className="fill-ink text-[16px] font-extrabold">Ship it</text>
+          </g>
           {STATIONS.map((s) => {
             const ok = ready && done.has(s.slug);
             const color = `var(--line-${LINES[s.line].color})`;
             return (
               <Link key={s.slug} href={`/learn/${s.slug}`} aria-label={`${s.title}, ${LINES[s.line].name} line${ok ? ", finished" : ""}`} onMouseEnter={() => setHover(s.slug)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(s.slug)} onBlur={() => setHover(null)} className="group outline-none">
-                <g className="stop">
+                <g className="map-stop stop">
                   <rect x={s.x - 34} y={s.y - (s.up ? 58 : 24)} width={68} height={82} fill="transparent" />
                   <circle cx={s.x} cy={s.y} r={13} fill={ok ? color : "var(--platform)"} stroke="var(--ink)" strokeWidth={4.5} className="origin-center transition-transform duration-200 [transform-box:fill-box] group-hover:scale-130 group-focus-visible:scale-130" />
                   {ok && <path d={`M${s.x - 5} ${s.y}l4 4 7-8`} fill="none" stroke="var(--on-line)" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />}
