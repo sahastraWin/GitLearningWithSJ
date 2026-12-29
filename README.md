@@ -98,10 +98,9 @@ There is also a searchable **cheat sheet** that warns you about every command th
 
 ```mermaid
 flowchart LR
-    A["Command<br/><code>git rebase main</code>"] --> B["Engine<br/>objects, refs, index"]
-    B --> C["Layout<br/>commits to stations"]
-    C --> D["Animated graph"]
-    B --> E["Terminal output"]
+    A[Command] --> B[Git engine]
+    B --> C[Graph layout] --> D[Animation]
+    B --> E[Terminal]
 ```
 
 The engine builds real blob, tree and commit objects and hashes them with SHA-1, so its commit IDs match real Git byte for byte. It handles three-way merges, conflicts, rebase, cherry-pick, revert, reset, stash, reflog and a simulated remote.
