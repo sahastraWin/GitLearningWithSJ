@@ -111,7 +111,7 @@ src/
 ├─ content/       lessons, challenges, cheat sheet and comparisons
 ├─ components/    graph, repository stage, lesson player, playground
 └─ app/           pages and theme tokens
-docs/             screenshots and the original notes
+docs/             README images
 ```
 
 ### Checked against the real thing
@@ -141,7 +141,7 @@ Then push the branch and open a pull request. The green line has a lesson on tha
 
 <div align="center">
 
-Made by **Sahastrajeet Hardaha** from [these notes](docs/gitNotesBySJ.docx).<br>
+Made by **Sahastrajeet Hardaha**.<br>
 If it helped Git click for you, leave a ⭐
 
 </div>
